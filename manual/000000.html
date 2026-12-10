@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Инструкции</title>
+    <style>
+        .instructions {
+            max-width: 500px;
+            margin: 40px auto;
+            font-family: Arial, sans-serif;
+        }
+
+        /* Заголовок "Инструкции" — кликабельный */
+        .instructions-title {
+            cursor: pointer;
+            background: #3b82f6;
+            color: white;
+            padding: 14px 20px;
+            border-radius: 8px;
+            user-select: none;
+        }
+
+        .instructions-title:hover {
+            background: #2563eb;
+        }
+
+        /* Список инструкций скрыт по умолчанию */
+        .instructions-list {
+            display: none;
+            margin-top: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        /* Когда открыто — показываем */
+        .instructions.open .instructions-list {
+            display: block;
+        }
+
+        .instructions-list a {
+            display: block;
+            padding: 12px 20px;
+            text-decoration: none;
+            color: #333;
+            border-bottom: 1px solid #eee;
+        }
+
+        .instructions-list a:last-child {
+            border-bottom: none;
+        }
+
+        .instructions-list a:hover {
+            background: #f0f7ff;
+            color: #2563eb;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="instructions" id="instructionsBlock">
+        <div class="instructions-title" onclick="toggleList()">Инструкции</div>
+
+        <div class="instructions-list">
+            <a href="https://example.com/instruction-1" target="_blank">Инструкция 1 — Как настроить...</a>
+            <a href="https://example.com/instruction-2" target="_blank">Инструкция 2 — Как установить...</a>
+            <a href="https://example.com/instruction-3" target="_blank">Инструкция 3 — Как использовать...</a>
+        </div>
+    </div>
+
+    <script>
+        function toggleList() {
+            document.getElementById('instructionsBlock').classList.toggle('open');
+        }
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,50 @@
+ .instructions {
+            max-width: 500px;
+            margin: 40px auto;
+            font-family: Arial, sans-serif;
+        }
+
+        /* Заголовок "Инструкции" — кликабельный */
+        .instructions-title {
+            cursor: pointer;
+            background: #3b82f6;
+            color: white;
+            padding: 14px 20px;
+            border-radius: 8px;
+            user-select: none;
+        }
+
+        .instructions-title:hover {
+            background: #2563eb;
+        }
+
+        /* Список инструкций скрыт по умолчанию */
+        .instructions-list {
+            display: none;
+            margin-top: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        /* Когда открыто — показываем */
+        .instructions.open .instructions-list {
+            display: block;
+        }
+
+        .instructions-list a {
+            display: block;
+            padding: 12px 20px;
+            text-decoration: none;
+            color: #333;
+            border-bottom: 1px solid #eee;
+        }
+
+        .instructions-list a:last-child {
+            border-bottom: none;
+        }
+
+        .instructions-list a:hover {
+            background: #f0f7ff;
+            color: #2563eb;
+        }

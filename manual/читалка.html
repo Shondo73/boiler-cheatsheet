@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Читалка сайтов</title>
+<style>
+  body { font-family: sans-serif; max-width: 720px; margin: 30px auto; }
+  textarea { width: 100%; height: 200px; font-size: 16px; }
+  button { margin: 5px 5px 5px 0; padding: 8px 16px; font-size: 16px; }
+</style>
+</head>
+<body>
+  <h2>Читалка текста вслух</h2>
+  <p>Вставьте текст или ссылку на статью (через сервис-редактор r.jina.ai):</p>
+  <textarea id="text" placeholder="Текст статьи или https://example.com/article"></textarea>
+  <div>
+    <label>Голос:
+      <select id="voice"></select>
+    </label>
+    <label>Скорость: <input id="rate" type="range" min="0.5" max="2" step="0.1" value="1"></label>
+  </div>
+  <button onclick="load()">Загрузить по ссылке</button>
+  <button onclick="speak()">▶ Читать</button>
+  <button onclick="pause()">⏸ Пауза</button>
+  <button onclick="resume()">▶ Продолжить</button>
+  <button onclick="stop()">⏹ Стоп</button>
+
+<script>
+const synth = window.speechSynthesis;
+const voiceSelect = document.getElementById('voice');
+let voices = [];
+
+function fillVoices() {
+  voices = synth.getVoices().filter(v => v.lang.startsWith('ru'));
+  voiceSelect.innerHTML = voices.map(v => `<option>${v.name}</option>`).join('') ||
+    '<option>Русские голоса не найдены</option>';
+}
+synth.onvoiceschanged = fillVoices;
+fillVoices();
+
+// Если вставили ссылку — вытаскиваем текст через публичный сервис r.jina.ai
+// (он отдаёт текст страницы без рекламы и решает проблему CORS)
+async function load() {
+  const input = document.getElementById('text').value.trim();
+  if (!input.startsWith('http')) return;
+  const res = await fetch('https://r.jina.ai/' + input);
+  document.getElementById('text').value = await res.text();
+}
+
+function speak() {
+  synth.cancel();
+  const u = new SpeechSynthesisUtterance(document.getElementById('text').value);
+  const v = voices[voiceSelect.selectedIndex];
+  if (v) u.voice = v;
+  u.lang = 'ru-RU';
+  u.rate = parseFloat(document.getElementById('rate').value);
+  synth.speak(u);
+}
+const pause  = () => synth.pause();
+const resume = () => synth.resume();
+const stop   = () => synth.cancel();
+</script>
+</body>
+</html>

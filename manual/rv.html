@@ -162,5 +162,74 @@
     <div class="note">
         <strong>Важно:</strong> Данная страница носит справочный характер и не заменяет официальную локальную инструкцию предприятия. Все требования должны применяться в соответствии с действующими нормативными актами и локальными документами организации.
     </div>
+    <!-- Кнопка + панель управления читалкой -->
+    <div id="site-reader" style="
+    position: fixed; bottom: 20px; right: 20px; z-index: 9999;
+    display: flex; gap: 6px; align-items: center;
+    font-family: sans-serif;">
+    <button id="sr-read" style="padding:10px 14px; border:none; border-radius:24px;
+        background:#4a76a8; color:#fff; font-size:15px; cursor:pointer;">🔊 Читать</button>
+    <button id="sr-stop" style="padding:10px 14px; border:none; border-radius:24px;
+        background:#888; color:#fff; font-size:15px; cursor:pointer; display:none;">⏹</button>
+    </div>
+
+    <script>
+    (function () {
+    const synth = window.speechSynthesis;
+
+    // 1. Откуда брать текст. Здесь берём <article>, а если его нет — <body>
+    const container = document.querySelector('article') || document.body;
+
+    // 2. Собираем видимый текст и запоминаем, где лежит каждое предложение
+    const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT, {
+        acceptNode: n => n.parentElement.closest('script,style,nav,footer') ? null : NodeFilter.FILTER_ACCEPT
+    });
+    const sentences = []; // { node, start, end }
+    let fullText = '';
+    let node;
+    while (node = walker.nextNode()) {
+        const t = node.textContent;
+        for (const [i, s] of (t.match(/[^.!?]+[.!?]+|\S[^.!?]*$/g) || []).entries()) {
+        sentences.push({ node, start: fullText.length + t.indexOf(s, i ? undefined : 0), text: s.trim() });
+        }
+        fullText += t;
+    }
+
+    // 3. Читаем по предложениям, подсвечивая текущее
+    let idx = 0, savedBg = null, savedEl = null;
+
+    function highlight(i) {
+        if (savedEl) savedEl.style.background = savedBg;
+        const s = sentences[i];
+        savedEl = s && s.node.parentElement;
+        if (savedEl) { savedBg = savedEl.style.background; savedEl.style.background = '#fff3a0'; }
+    }
+
+    function speakNext() {
+        if (idx >= sentences.length) return stopAll();
+        const u = new SpeechSynthesisUtterance(sentences[idx].text);
+        u.lang = 'ru-RU';
+        u.onend = () => { idx++; speakNext(); };
+        highlight(idx);
+        synth.speak(u);
+    }
+
+    function stopAll() {
+        synth.cancel();
+        if (savedEl) savedEl.style.background = savedBg;
+        document.getElementById('sr-read').style.display = '';
+        document.getElementById('sr-stop').style.display = 'none';
+    }
+
+    document.getElementById('sr-read').onclick = () => {
+        synth.cancel(); idx = 0;
+        document.getElementById('sr-read').style.display = 'none';
+        document.getElementById('sr-stop').style.display = '';
+        speakNext();
+    };
+    document.getElementById('sr-stop').onclick = stopAll;
+    })();
+    </script>
+
 </body>
 </html>
